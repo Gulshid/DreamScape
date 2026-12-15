@@ -1,0 +1,4 @@
+import 'package:flutter/material.dart';
+const ink=Color(0xff080d1c), panel=Color(0xff141d32), aurora=Color(0xff9ce9db), lavender=Color(0xffb5a4f8);
+ThemeData dreamTheme()=>ThemeData(useMaterial3:true,brightness:Brightness.dark,scaffoldBackgroundColor:ink,colorScheme:const ColorScheme.dark(primary:aurora,secondary:lavender,surface:panel),appBarTheme:const AppBarTheme(backgroundColor:ink,centerTitle:false),inputDecorationTheme:InputDecorationTheme(filled:true,fillColor:panel,border:OutlineInputBorder(borderRadius:BorderRadius.circular(18),borderSide:BorderSide.none)),navigationBarTheme:const NavigationBarThemeData(backgroundColor:panel,indicatorColor:Color(0xff274b50)));
+Color realmColor(String realm)=>switch(realm){'Ocean'=>const Color(0xff4bbddd),'Forest'=>aurora,'Desert'=>const Color(0xffffbd87),'Moon'=>const Color(0xffc3d4ee),_=>lavender};

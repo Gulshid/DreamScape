@@ -1,17 +1,30 @@
-# dream_scope
+# 🌌 DreamScape — Interactive Dream Universe
 
-A new Flutter project.
+**Every dream is a world of its own.**
 
-## Getting Started
+DreamScape is an immersive, cross-platform Flutter application that transforms traditional dream journaling into an interactive digital universe.
 
-This project is a starting point for a Flutter application.
+Explore dream memories through 3D-style environments, connect dreams through mysterious portals, experience animated landscapes, and discover recurring patterns within your personal dream constellation.
 
-A few resources to get you started if this is your first Flutter project:
+## ✨ Key Features
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Interactive dream universe
+- Advanced dream journaling
+- Animated dream landscapes
+- Mysterious dream portals
+- Personal dream constellations
+- Dream pattern and emotion analytics
+- Custom cosmic animations
+- Premium Material 3 interface
+- Offline data persistence
+- Modular and scalable architecture
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## 🛠️ Technology Stack
+
+Flutter · Dart · Riverpod · CustomPainter · SharedPreferences · Material 3
+
+## 👨‍💻 Developer
+
+**Gulshid Zada — Full Stack Flutter Developer**
+
+Built with creativity, modern software engineering, and a passion for immersive digital experiences.
