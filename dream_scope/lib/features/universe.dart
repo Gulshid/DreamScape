@@ -21,6 +21,7 @@ class _UniverseState extends State<Universe>
   )..repeat();
   double rotation = 0, tilt = .2, zoom = 1;
   bool flat = false;
+  double startZoom = 1;
   @override
   void dispose() {
     anim.dispose();
@@ -34,7 +35,7 @@ class _UniverseState extends State<Universe>
       final rad = .36 * m.sqrt((i + .7) / (n == 0 ? 1 : n));
       final z = flat ? 0.0 : m.sin(i * 1.7 + rotation) * .24;
       final perspective = flat ? 1.0 : 1 / (1 + z);
-      return Offset(
+      final point = Offset(
         s.width / 2 + m.cos(a) * s.shortestSide * rad * zoom * perspective,
         s.height / 2 +
             (m.sin(a) * rad * (flat ? 1 : m.cos(tilt)) + z * m.sin(tilt)) *
@@ -42,6 +43,8 @@ class _UniverseState extends State<Universe>
                 zoom *
                 perspective,
       );
+      final margin = m.min(30.0, s.shortestSide / 2);
+      return Offset(point.dx.clamp(margin, s.width - margin).toDouble(), point.dy.clamp(margin, s.height - margin).toDouble());
     });
   }
 
@@ -78,7 +81,7 @@ class _UniverseState extends State<Universe>
       ),
       const Padding(
         padding: EdgeInsets.symmetric(horizontal: 20),
-        child: Text('Drag to orbit • tap a memory to explore'),
+        child: Text('Drag to orbit · pinch to zoom · tap a memory', style: TextStyle(color: muted)),
       ),
       Expanded(
         child: LayoutBuilder(
@@ -86,9 +89,15 @@ class _UniverseState extends State<Universe>
             final size = Size(c.maxWidth, c.maxHeight);
             final pts = positions(size);
             return GestureDetector(
-              onPanUpdate: (d) => setState(() {
-                rotation += d.delta.dx * .008;
-                tilt = (tilt + d.delta.dy * .006).clamp(-1.2, 1.2).toDouble();
+              behavior: HitTestBehavior.opaque,
+              onScaleStart: (_) => startZoom = zoom,
+              onScaleUpdate: (d) => setState(() {
+                if (d.pointerCount > 1) {
+                  zoom = (startZoom * d.scale).clamp(.6, 1.7).toDouble();
+                } else {
+                  rotation = (rotation + d.focalPointDelta.dx * .008) % (2 * m.pi);
+                  tilt = (tilt + d.focalPointDelta.dy * .006).clamp(-1.2, 1.2).toDouble();
+                }
               }),
               child: Stack(
                 fit: StackFit.expand,
@@ -138,7 +147,7 @@ class _UniverseState extends State<Universe>
                                       .withValues(alpha: .7),
                                 ),
                               ),
-                              child: const Icon(Icons.auto_awesome, size: 16),
+                              child: Icon(realmIcon(widget.dreams[i].realm), size: 18),
                             ),
                           ),
                         ),
@@ -149,6 +158,13 @@ class _UniverseState extends State<Universe>
             );
           },
         ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Row(children: [
+          Expanded(child: Text('${widget.dreams.length} memories · ${widget.dreams.fold<int>(0, (n,d) => n+d.portals.length) ~/ 2} portals', style: const TextStyle(color: muted, fontSize: 12))),
+          Text('${(zoom * 100).round()}%', style: const TextStyle(color: aurora)),
+        ]),
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -181,6 +197,14 @@ class _Stars extends CustomPainter {
   void paint(Canvas c, Size s) {
     final p = Paint();
     final r = m.Random(12);
+    if (s.isEmpty) return;
+    final center = Offset(s.width / 2, s.height / 2);
+    c.drawRect(Offset.zero & s, p..shader = RadialGradient(colors: [lavender.withValues(alpha: .13), ink]).createShader(Offset.zero & s));
+    p.shader = null;
+    for (var i = 1; i <= 4; i++) {
+      c.drawOval(Rect.fromCenter(center: center, width: s.shortestSide * i / 4, height: s.shortestSide * i / 5), p..style = PaintingStyle.stroke..strokeWidth = .7..color = lavender.withValues(alpha: .12));
+    }
+    p.style = PaintingStyle.fill;
     for (int i = 0; i < 130; i++) {
       final pos = Offset(r.nextDouble() * s.width, r.nextDouble() * s.height);
       c.drawCircle(
@@ -213,7 +237,9 @@ class _Stars extends CustomPainter {
             ..strokeWidth = 1.5,
         );
         p.style = PaintingStyle.fill;
-        final metric = path.computeMetrics().first;
+        final metrics = path.computeMetrics();
+        if (metrics.isEmpty) continue;
+        final metric = metrics.first;
         final pos = metric.getTangentForOffset(metric.length * t)?.position;
         if (pos != null) c.drawCircle(pos, 3, p..color = aurora);
       }
